@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Gestión</title>
+    <style>
+        /* ===================================================
+           ESTILOS GENERALES Y RESETEO
+           =================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a; 
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .dashboard {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ===================================================
+           ESTILOS DEL MENÚ LATERAL (option2.png)
+           =================================================== */
+        .sidebar {
+            width: 290px;
+            background: #0f172a url('option2.png') no-repeat center center;
+            background-size: cover;
+            color: #ffffff;
+            padding: 25px 0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 4px 0 25px rgba(0, 0, 0, 0.5);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.65); 
+            z-index: 1;
+        }
+
+        .sidebar-header, .menu-container, .logout-btn {
+            position: relative;
+            z-index: 2;
+        }
+
+        .sidebar-header {
+            padding: 0 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 15px;
+        }
+
+        .sidebar-header h2 {
+            color: #60a5fa; 
+            font-size: 22px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #cbd5e1;
+            margin-top: 8px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .menu-container::-webkit-scrollbar { width: 6px; }
+        .menu-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+        .menu-category {
+            padding: 20px 25px 5px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: bold;
+        }
+
+        .menu-item {
+            padding: 12px 25px;
+            color: #e2e8f0;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14.5px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .menu-item:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 4px solid #60a5fa;
+            padding-left: 30px;
+        }
+
+        .menu-item.active {
+            background: rgba(59, 130, 246, 0.3);
+            border-left: 4px solid #3b82f6;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            color: #f87171;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover { background: rgba(239, 68, 68, 0.2); }
+
+        /* ===================================================
+           CONTENIDO PRINCIPAL Y EFECTOS CRISTAL
+           =================================================== */
+        .main-content {
+            flex: 1;
+            background: #0f172a url('menu2.png') no-repeat center center;
+            background-size: cover;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.4); 
+            z-index: 1;
+        }
+
+        .header, .section { position: relative; z-index: 2; }
+
+        .header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .header h1 { font-size: 24px; color: #1e3a8a; }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .stat-card h3 { color: #1e40af; font-size: 14px; margin-bottom: 12px; font-weight: 600; }
+        .stat-number { font-size: 38px; font-weight: bold; color: #1e3a8a; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            margin-bottom: 25px;
+        }
+
+        .card h3 { color: #1e3a8a; margin-bottom: 15px; font-size: 20px; border-bottom: 2px solid rgba(30,58,138,0.1); padding-bottom: 8px;}
+        .card p { color: #334155; line-height: 1.6; font-size: 15px; }
+        .welcome-title { margin-bottom: 25px; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.7); font-size: 26px; }
+
+        /* ===================================================
+           ESTILOS DE COMPONENTES INTERACTIVOS (FORMULARIOS Y TABLAS)
+           =================================================== */
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #1e3a8a;
+            font-weight: 600;
+            font-size: 14.5px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14.5px;
+            color: #334155;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .btn-submit {
+            background: #1e3a8a;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { background: #1d4ed8; }
+
+        /* Estilos de Tabla Premium */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .custom-table th {
+            background: rgba(30, 58, 138, 0.08);
+            color: #1e3a8a;
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .custom-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14.5px;
+        }
+        
+        /* Badges de Estado */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-pending { background: #ffedd5; color: #ea580c; }
+        .badge-process { background: #dbeafe; color: #2563eb; }
+        .badge-closed { background: #dcfce7; color: #16a34a; }
+
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-assign { background: #2563eb; }
+        .btn-close-ticket { background: #16a34a; }
+
+        /* Notificaciones */
+        .notif-item {
+            padding: 15px;
+            border-left: 4px solid #3b82f6;
+            background: rgba(255,255,255,0.6);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+        }
+
+        /* ===================================================
+           MODAL DE CERRAR SESIÓN
+           =================================================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: rgba(255, 255, 255, 0.93);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 30px; border-radius: 20px; width: 400px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); transform: scale(0.85); transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-icon { font-size: 45px; margin-bottom: 15px; }
+        .modal-box h3 { color: #1e3a8a; font-size: 22px; margin-bottom: 12px; font-weight: 700; }
+        .modal-box p { color: #475569; font-size: 15px; margin-bottom: 25px; }
+        .modal-buttons { display: flex; gap: 15px; justify-content: center; }
+        .modal-btn { padding: 12px 24px; border: none; border-radius: 10px; font-size: 14.5px; font-weight: 600; cursor: pointer; flex: 1; }
+        .btn-confirm { background: #dc2626; color: white; }
+        .btn-cancel { background: #e2e8f0; color: #334155; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>🖥️ Gestión TI</h2>
+                <p class="user-info" id="user-info">Cargando usuario...</p>
+            </div>
+         
+            <div class="menu-container">
+                <a href="#" class="menu-item active" id="btn-home" onclick="showSection('home', 'Menú Principal')"><span>🏠</span> Menú Principal</a>
+                
+                <!-- GRUPO: SOPORTE TÉCNICO -->
+                <div id="group-soporte">
+                    <div class="menu-category">Soporte Técnico</div>
+                    <a href="#" class="menu-item" id="hu-01" onclick="showSection('requests', 'HU01 - Registrar Solicitud de Soporte Técnico')"><span>🛠️</span> Registrar Solicitud (HU01)</a>
+                    <a href="#" class="menu-item" id="hu-02" onclick="showSection('assign-requests', 'HU02 - Asignar Solicitudes de Soporte Técnico')"><span>🤝</span> Asignar Solicitudes (HU02)</a>
+                    <a href="#" class="menu-item" id="hu-09" onclick="showSection('query-status', 'HU09 - Consultar Estado de Solicitud')"><span>🔍</span> Consultar Estado (HU09)</a>
+                    <a href="#" class="menu-item" id="hu-11" onclick="showSection('close-requests', 'HU11 - Cerrar Solicitudes Atendidas')"><span>✅</span> Cerrar Solicitudes (HU11)</a>
+                    <a href="#" class="menu-item" id="hu-15" onclick="showSection('notifications', 'HU15 - Recibir Notificaciones del Estado')"><span>🔔</span> Notificaciones (HU15)</a>
+                </div>
+
+                <!-- GRUPO: INVENTARIO DE EQUIPOS -->
+                <div id="group-inventario">
+                    <div class="menu-category">Inventario & Activos</div>
+                    <a href="#" class="menu-item" onclick="showSection('inventory', 'Módulo de Inventario General')"><span>📦</span> Ver Inventario General</a>
+                    <a href="#" class="menu-item" onclick="showSection('register-equipment', 'HU03 - Registrar Equipos Tecnológicos en Inventario')"><span>➕</span> Registrar Equipos (HU03)</a>
+                    <a href="#" class="menu-item" onclick="showSection('update-status', 'HU04 - Actualizar Estado de Equipos')"><span>🔄</span> Actualizar Estado (HU04)</a>
+                    <a href="#" class="menu-item" onclick="showSection('check-availability', 'HU05 - Consultar Disponibilidad de Equipos')"><span>📋</span> Disponibilidad Stock (HU05)</a>
+                    <a href="#" class="menu-item" onclick="showSection('equipment-inputs', 'HU07 - Registrar Ingreso de Nuevos Equipos')"><span>📥</span> Ingreso de Equipos (HU07)</a>
+                    <a href="#" class="menu-item" onclick="showSection('equipment-outputs', 'HU08 - Registrar Salida de Equipos')"><span>📤</span> Salida de Equipos (HU08)</a>
+                    <a href="#" class="menu-item" onclick="showSection('manage-categories', 'HU13 - Administrar Categorías de Equipos')"><span>🏷️</span> Categorías de Equipos (HU13)</a>
+                    <a href="#" class="menu-item" id="hu-14" onclick="showSection('register-maintenance', 'HU14 - Registrar Mantenimientos Realizados')"><span>🔧</span> Registrar Mantenimiento (HU14)</a>
+                    <a href="#" class="menu-item" onclick="showSection('disposal-equipment', 'HU16 - Dar de Baja Equipos Dañados u Obsoletos')"><span>❌</span> Dar de Baja Equipos (HU16)</a>
+                </div>
+
+                <!-- GRUPO: ADMINISTRACIÓN -->
+                <div id="group-admin">
+                    <div class="menu-category">Administración</div>
+                    <a href="#" class="menu-item" onclick="showSection('register-users', 'HU10 - Registrar Usuarios')"><span>👤</span> Registrar Usuarios (HU10)</a>
+                    <a href="#" class="menu-item" onclick="showSection('reports', 'HU06 - Generar Reportes de Estado')"><span>📊</span> Reportes de Estado (HU06)</a>
+                </div>
+            </div>
+            
+            <div onclick="openLogoutModal()" class="logout-btn"><span>🚪</span> Cerrar Sesión</div>
+        </div>
+
+        <!-- Contenido dinámico -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="page-title">Menú Principal</h1>
+            </div>
+
+            <!-- HOME -->
+            <div id="section-home" class="section">
+                <h2 class="welcome-title">¡Bienvenido de nuevo!</h2>
+                <div class="stats-container">
+                    <div class="stat-card"><h3>Tickets Totales</h3><div class="stat-number" id="stat-total">0</div></div>
+                    <div class="stat-card"><h3>Pendientes</h3><div class="stat-number" style="color:#b45309;" id="stat-pending">0</div></div>
+                    <div class="stat-card"><h3>En Proceso</h3><div class="stat-number" style="color:#2563eb;" id="stat-process">0</div></div>
+                    <div class="stat-card"><h3>Resueltos</h3><div class="stat-number" style="color:#16a34a;" id="stat-closed">0</div></div>
+                </div>
+                <div class="card">
+                    <h3>¿Qué deseas hacer hoy?</h3>
+                    <p>Utiliza el menú lateral interactivo para navegar por las diferentes HU y módulos asignados al sistema institucional.</p>
+                </div>
+            </div>
+
+            <!-- HU01 - REGISTRAR SOLICITUD -->
+            <div id="section-requests" class="section" style="display:none;">
+                <div class="card">
+                    <h3>Formulario de Registro de Soporte Técnico</h3>
+                    <form id="form-ticket" onsubmit="saveTicket(event)">
+                        <div class="form-group">
+                            <label>Equipo / Dispositivo con Fallas</label>
+                            <input type="text" id="ticket-device" class="form-control" placeholder="Ej. Laptop HP, Impresora del área" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción detallada de la situación</label>
+                            <textarea id="ticket-desc" class="form-control" rows="4" placeholder="Describe brevemente el inconveniente presentado..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">Enviar Solicitud de Soporte</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- HU02 - ASIGNAR SOLICITUDES -->
+            <div id="section-assign-requests" class="section" style="display:none;">
+                <div class="card">
+                    <h3>Bandeja de Solicitudes Pendientes de Asignación</h3>
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Dispositivo</th>
+                                <th>Descripción</th>
+                                <th>Solicitante</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-assign"><!-- Dinámico --></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HU09 - CONSULTAR ESTADO -->
+            <div id="section-query-status" class="section" style="display:none;">
+                <div class="card">
+                    <h3>Historial y Estado de Mis Solicitudes</h3>
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Dispositivo</th>
+                                <th>Descripción</th>
+                                <th>Ing. Asignado</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-status"><!-- Dinámico --></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HU11 - CERRAR SOLICITUDES -->
+            <div id="section-close-requests" class="section" style="display:none;">
+                <div class="card">
+                    <h3>Solicitudes Asignadas en Proceso de Cierre</h3>
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Dispositivo</th>
+                                <th>Asignado A</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-close"><!-- Dinámico --></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HU15 - NOTIFICACIONES -->
+            <div id="section-notifications" class="section" style="display:none;">
+                <div class="card">
+                    <h3>Centro de Notificaciones en Tiempo Real</h3>
+                    <div id="container-notifications"><!-- Dinámico --></div>
+                </div>
+            </div>
+
+            <!-- RESTO DE LAS VISTAS (MÓDULOS DE INVENTARIO Y ADMIN EN DESARROLLO) -->
+            <div id="section-inventory" class="section" style="display:none;"><div class="card"><h3>Módulo de Inventario General</h3><p>En desarrollo...</p></div></div>
+            <div id="section-register-equipment" class="section" style="display:none;"><div class="card"><h3>FrmRegistro_de_equipos</h3><p>En desarrollo...</p></div></div>
+            <div id="section-update-status" class="section" style="display:none;"><div class="card"><h3>FrmActualizar_estado_equipos</h3><p>En desarrollo...</p></div></div>
+            <div id="section-check-availability" class="section" style="display:none;"><div class="card"><h3>FrmConsulta_disponibilidad</h3><p>En desarrollo...</p></div></div>
+            <div id="section-equipment-inputs" class="section" style="display:none;"><div class="card"><h3>FrmIngreso_equipos</h3><p>En desarrollo...</p></div></div>
+            <div id="section-equipment-outputs" class="section" style="display:none;"><div class="card"><h3>FrmSalida_equipos</h3><p>En desarrollo...</p></div></div>
+            <div id="section-manage-categories" class="section" style="display:none;"><div class="card"><h3>FrmGestion_categorias</h3><p>En desarrollo...</p></div></div>
+            <div id="section-register-maintenance" class="section" style="display:none;"><div class="card"><h3>FrmRegistro_mantenimiento</h3><p>En desarrollo...</p></div></div>
+            <div id="section-disposal-equipment" class="section" style="display:none;"><div class="card"><h3>FrmBaja_equipos</h3><p>En desarrollo...</p></div></div>
+            <div id="section-register-users" class="section" style="display:none;"><div class="card"><h3>FrmRegistro_usuarios</h3><p>En desarrollo...</p></div></div>
+            <div id="section-reports" class="section" style="display:none;"><div class="card"><h3>FrmReporte_estado</h3><p>En desarrollo...</p></div></div>
+        </div>
+    </div>
+
+    <!-- MODAL DE LOGOUT -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal-box">
+            <div class="modal-icon">🚪</div>
+            <h3>¿Cerrar Sesión?</h3>
+            <p>¿Estás seguro de que deseas salir del sistema de gestión TI?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn btn-confirm" onclick="confirmLogout()">Sí, salir</button>
+                <button class="modal-btn btn-cancel" onclick="closeLogoutModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicializar la base de datos simulada localmente
+        if (!localStorage.getItem('tickets_db')) {
+            localStorage.setItem('tickets_db', JSON.stringify([]));
+        }
+        if (!localStorage.getItem('notifications_db')) {
+            localStorage.setItem('notifications_db', JSON.stringify([]));
+        }
+
+        function checkLogin() {
+            const user = localStorage.getItem('currentUser');
+            if (!user) { window.location.href = "login.html"; return null; }
+            return JSON.parse(user);
+        }
+
+        const user = checkLogin();
+        
+        if (user) {
+            document.getElementById('user-info').textContent = `${user.username} - ${user.role}`;
+            const role = user.role.toLowerCase();
+            
+            if (role === 'funcionario') {
+                document.getElementById('group-inventario').style.display = 'none';
+                document.getElementById('group-admin').style.display = 'none';
+                document.getElementById('hu-02').style.display = 'none';
+                document.getElementById('hu-11').style.display = 'none';
+            } else if (role === 'almacen' || role === 'almacén') {
+                document.getElementById('group-soporte').style.display = 'none';
+                document.getElementById('group-admin').style.display = 'none';
+            } else if (role === 'ingeniero') {
+                document.getElementById('group-admin').style.display = 'none';
+            }
+        }
+
+        function showSection(sectionId, titleText) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(`section-${sectionId}`).style.display = 'block';
+            document.getElementById('page-title').textContent = titleText;
+            
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            if(event && event.currentTarget && event.currentTarget.classList) {
+                event.currentTarget.classList.add('active');
+            }
+            // Recargar datos en la sección correspondiente al pulsarla
+            if(sectionId === 'home') updateDashboardStats();
+            if(sectionId === 'assign-requests') renderAssignTable();
+            if(sectionId === 'query-status') renderStatusTable();
+            if(sectionId === 'close-requests') renderCloseTable();
+            if(sectionId === 'notifications') renderNotifications();
+        }
+
+        // LÓGICA DE NEGOCIO: HU01 - REGISTRAR SOLICITUD
+        function saveTicket(e) {
+            e.preventDefault();
+            const tickets = JSON.parse(localStorage.getItem('tickets_db'));
+            const device = document.getElementById('ticket-device').value;
+            const desc = document.getElementById('ticket-desc').value;
+
+            const newTicket = {
+                id: 'TK-' + Math.floor(1000 + Math.random() * 9000),
+                device: device,
+                desc: desc,
+                user: user.username,
+                engineer: 'No Asignado',
+                status: 'Pendiente'
+            };
+
+            tickets.push(newTicket);
+            localStorage.setItem('tickets_db', JSON.stringify(tickets));
+            
+            // Generar Notificación Global
+            addNotification(`Nuevo ticket ${newTicket.id} creado por ${user.username} (${device}).`);
+
+            alert('¡Solicitud registrada correctamente!');
+            document.getElementById('form-ticket').reset();
+            showSection('home', 'Menú Principal');
+        }
+
+        // LÓGICA DE NEGOCIO: HU02 - ASIGNAR SOLICITUDES
+        function renderAssignTable() {
+            const tickets = JSON.parse(localStorage.getItem('tickets_db'));
+            const tbody = document.getElementById('table-assign');
+            tbody.innerHTML = '';
+
+            const pendings = tickets.filter(t => t.status === 'Pendiente');
+            if(pendings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay tickets pendientes de asignación.</td></tr>`;
+                return;
+            }
+
+            pendings.forEach(t => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${t.id}</b></td>
+                        <td>${t.device}</td>
+                        <td>${t.desc}</td>
+                        <td>${t.user}</td>
+                        <td><button class="btn-action btn-assign" onclick="assignTicket('${t.id}')">Asignarme</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function assignTicket(id) {
+            const tickets = JSON.parse(localStorage.getItem('tickets_db'));
+            const index = tickets.findIndex(t => t.id === id);
+            if(index !== -1) {
+                tickets[index].status = 'En Proceso';
+                tickets[index].engineer = user.username;
+                localStorage.setItem('tickets_db', JSON.stringify(tickets));
+                addNotification(`El ticket ${id} ha cambiado de estado a: En Proceso (Asignado a Ing. ${user.username}).`);
+                alert('¡Ticket asignado exitosamente!');
+                renderAssignTable();
+            }
+        }
+
+        // LÓGICA DE NEGOCIO: HU09 - CONSULTAR ESTADO
+        function renderStatusTable() {
+            const tickets = JSON.parse(localStorage.getItem('tickets_db'));
+            const tbody = document.getElementById('table-status');
+            tbody.innerHTML = '';
+
+            // Si es funcionario ve los suyos, si es ingeniero o admin ve todos
+            const userTickets = user.role.toLowerCase() === 'funcionario' 
+                ? tickets.filter(t => t.user === user.username) 
+                : tickets;
+
+            if(userTickets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No registras solicitudes previas.</td></tr>`;
+                return;
+            }
+
+            userTickets.forEach(t => {
+                let statusBadge = `<span class="badge badge-pending">Pendiente</span>`;
+                if(t.status === 'En Proceso') statusBadge = `<span class="badge badge-image badge-process">En Proceso</span>`;
+                if(t.status === 'Resuelto') statusBadge = `<span class="badge badge-closed">Resuelto</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${t.id}</b></td>
+                        <td>${t.device}</td>
+                        <td>${t.desc}</td>
+                        <td><i>${t.engineer}</i></td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // LÓGICA DE NEGOCIO: HU11 - CERRAR SOLICITUDES
+        function renderCloseTable() {
+            const tickets = JSON.parse(localStorage.getItem('tickets_db'));
+            const tbody = document.getElementById('table-close');
+            tbody.innerHTML = '';
+
+            const processes = tickets.filter(t => t.status === 'En Proceso');
+            if(processes.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay tickets activos en proceso de resolución.</td></tr>`;
+                return;
+            }
+
+            processes.forEach(t => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${t.id}</b></td>
+                        <td>${t.device}</td>
+                        <td>${t.engineer}</td>
+                        <td><span class="badge badge-process">En Proceso</span></td>
+                        <td><button class="btn-action btn-close-ticket" onclick="closeTicket('${t.id}')">Resolver y Cerrar</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function closeTicket(id) {
+            const tickets = JSON.parse(localStorage.getItem('tickets_db'));
+            const index = tickets.findIndex(t => t.id === id);
+            if(index !== -1) {
+                tickets[index].status = 'Resuelto';
+                localStorage.setItem('tickets_db', JSON.stringify(tickets));
+                addNotification(`¡Excelente! El ticket ${id} ha sido marcado como Resuelto con éxito.`);
+                alert('El ticket fue cerrado con éxito.');
+                renderCloseTable();
+            }
+        }
+
+        // LÓGICA DE NEGOCIO: HU15 - CENTRO DE NOTIFICACIONES
+        function addNotification(text) {
+            const notifs = JSON.parse(localStorage.getItem('notifications_db'));
+            notifs.unshift({ text: text, date: new Date().toLocaleTimeString() });
+            localStorage.setItem('notifications_db', JSON.stringify(notifs));
+        }
+
+        function renderNotifications() {
+            const notifs = JSON.parse(localStorage.getItem('notifications_db'));
+            const container = document.getElementById('container-notifications');
+            container.innerHTML = '';
+
+            if(notifs.length === 0) {
+                container.innerHTML = `<p style="color:#475569;">No hay alertas ni novedades en tu historial por el momento.</p>`;
+                return;
+            }
+
+            notifs.forEach(n => {
+                container.innerHTML += `
+                    <div class="notif-item">
+                        <small style="color: #64748b; font-weight: bold;">[${n.date}]</small>
+                        <p style="margin-top:4px; color:#1e293b;">${n.text}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // ACTUALIZAR MÉTRICAS DEL HOME
+        function updateDashboardStats() {
+            const tickets = JSON.parse(localStorage.getItem('tickets_db')) || [];
+            document.getElementById('stat-total').textContent = tickets.length;
+            document.getElementById('stat-pending').textContent = tickets.filter(t => t.status === 'Pendiente').length;
+            document.getElementById('stat-process').textContent = tickets.filter(t => t.status === 'En Proceso').length;
+            document.getElementById('stat-closed').textContent = tickets.filter(t => t.status === 'Resuelto').length;
+        }
+
+        // CONTROL DE MODALES
+        function openLogoutModal() { document.getElementById('logoutModal').classList.add('active'); }
+        function closeLogoutModal() { document.getElementById('logoutModal').classList.remove('active'); }
+        function confirmLogout() { localStorage.removeItem('currentUser'); window.location.href = "login.html"; }
+
+        // Inicialización de estadísticas del Home en la carga inicial
+        updateDashboardStats();
+    </script>
+</body>
+</html>
