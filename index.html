@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistema de Gestión</title>
+    <title>Login - Sistema de Gestión de Almacén</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            /* Imagen cargada localmente desde la raíz */
             background: #0f172a url('sesion2.png') no-repeat center center fixed;
             background-size: cover; 
             height: 100vh;
@@ -18,19 +17,13 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        /* Contenedor Principal: 100% Transparente con bordes definidos */
         .login-box {
-            background: transparent; /* Eliminamos cualquier color de fondo */
+            background: transparent;
             padding: 45px 40px;
             border-radius: 24px;
-            
-            /* Borde celeste semi-brillante tipo neón sutil */
             border: 2px solid rgba(59, 130, 246, 0.75); 
-            
-            /* Sombra exterior para despegar el cuadro del fondo */
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 
                         inset 0 0 20px rgba(59, 130, 246, 0.15); 
-    
             width: 100%;
             max-width: 420px;
             text-align: center;
@@ -40,11 +33,9 @@
         .logo {
             font-size: 45px;
             margin-bottom: 5px;
-            /* Destello celeste en el icono */
             filter: drop-shadow(0 2px 10px rgba(59, 130, 246, 0.6));
         }
 
-        /* Títulos nítidos en blanco puro con sombras de soporte técnico */
         h2 {
             color: #ffffff;
             margin: 0 0 5px 0;
@@ -73,7 +64,6 @@
             align-items: center;
         }
 
-        /* Iconos de entrada en azul/celeste brillante */
         .input-icon {
             position: absolute;
             left: 16px;
@@ -83,35 +73,31 @@
             filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
         }
 
-        /* Campos de texto completamente transparentes */
         input {
             width: 100%;
             padding: 14px 16px 14px 48px;
-            background: transparent; /* 100% transparente */
-            border: 1.5px solid rgba(255, 255, 255, 0.4); /* Borde blanco traslúcido en reposo */
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
             border-radius: 14px;
             font-size: 16px;
-            color: #ffffff; /* Texto escrito en blanco */
+            color: #ffffff;
             transition: all 0.3s ease;
             box-sizing: border-box;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
         }
 
-        /* Cuando el usuario hace clic o escribe dentro del input */
         input:focus {
             outline: none;
-            border-color: #60a5fa; /* El borde cambia a celeste */
-            background: rgba(15, 23, 42, 0.2); /* Mínimo tinte oscuro para ayudar a leer lo escrito */
+            border-color: #60a5fa;
+            background: rgba(15, 23, 42, 0.2);
             box-shadow: 0 0 12px rgba(96, 165, 250, 0.4);
         }
 
-        /* Color del texto de sugerencia (Placeholder) */
         input::placeholder {
             color: #cbd5e1;
             opacity: 0.7;
         }
 
-        /* Botón de ingreso con degradado azul tecnológico llamativo */
         button {
             width: 100%;
             padding: 15px;
@@ -133,7 +119,6 @@
             box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
         }
 
-        /* Contenedor de respuestas/errores */
         #message {
             margin: 15px 0;
             padding: 12px;
@@ -145,9 +130,9 @@
 </head>
 <body>
     <div class="login-box">
-        <div class="logo">🖥️</div>
-        <h2>Sistema de Gestión</h2>
-        <p class="subtitle">Inventarios y Soporte Técnico</p>
+        <div class="logo">📦</div>
+        <h2>Control de Almacén</h2>
+        <p class="subtitle">Inventario de Equipos Tecnológicos</p>
 
         <div id="message"></div>
 
@@ -155,7 +140,7 @@
             <div class="input-group">
                 <div class="input-wrapper">
                     <span class="input-icon">👤</span>
-                    <input type="text" id="username" placeholder="Usuario" value="admin" required>
+                    <input type="text" id="username" placeholder="Usuario" value="almacen" required>
                 </div>
             </div>
 
@@ -166,30 +151,32 @@
                 </div>
             </div>
 
-            <button type="submit">Ingresar al Sistema</button>
+            <button type="submit">Ingresar al Almacén</button>
         </form>
     </div>
 
     <script>
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value.trim();
             const messageDiv = document.getElementById('message');
 
-            if (username === "admin" && password === "1234") {
-                localStorage.setItem('currentUser', JSON.stringify({ 
-                    username: "admin", 
-                    role: "Administrador" 
+            if ((username === "almacen" || username === "admin") && password === "1234") {
+                sessionStorage.setItem('currentUser', JSON.stringify({
+                    username: username,
+                    role: "Encargado de Almacén"
                 }));
+
                 messageDiv.style.display = "block";
                 messageDiv.style.background = "rgba(212, 237, 218, 0.95)";
                 messageDiv.style.color = "#155724";
-                messageDiv.textContent = "✅ ¡Bienvenido! Redirigiendo...";
+                messageDiv.textContent = "✅ ¡Bienvenido al Almacén! Redirigiendo...";
+
                 setTimeout(() => {
                     window.location.href = "dashboard.html";
-                }, 1200);
+                }, 700);
             } else {
                 messageDiv.style.display = "block";
                 messageDiv.style.background = "rgba(248, 215, 218, 0.95)";
