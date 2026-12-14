@@ -154,7 +154,7 @@ function refreshActiveSection() {
     if (currentSectionId === 'update-status') renderUpdateStatusTable();
     if (currentSectionId === 'query-inventory') renderInventoryTable();
     if (currentSectionId === 'manage-categories') renderCategoriesTable();
-    if (currentSectionId === 'equipment-inputs') populateEquipmentSelects('input-eq-select', false);
+    if (currentSectionId === 'equipment-inputs') populateEquipmentSelects('input-eq-select', true);
     if (currentSectionId === 'equipment-outputs') populateEquipmentSelects('output-eq-select', true);
     if (currentSectionId === 'disposal-equipment') {
         populateEquipmentSelects('disposal-eq-select', false);
